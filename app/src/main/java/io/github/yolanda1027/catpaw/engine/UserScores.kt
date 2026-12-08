@@ -57,7 +57,13 @@ class UserScores(private val file: File?) {
     fun addPhrase(phrase: String, reading: String): Boolean {
         if (paused) return false
         val k = "$phrase\t$reading"
-        if (phrases.containsKey(k)) return false
+        if (phrases.containsKey(k)) {
+            // 已經學過：移到最後（＝最近學的）
+            phrases.remove(k)
+            phrases[k] = phrase to reading
+            save()
+            return false
+        }
         phrases[k] = phrase to reading
         while (phrases.size > MAX_PHRASES) phrases.remove(phrases.keys.first())
         save()
@@ -65,6 +71,9 @@ class UserScores(private val file: File?) {
     }
 
     fun userPhrases(): List<Pair<String, String>> = phrases.values.toList()
+
+    /** 自訂詞學的先後（越大越近）；不是自訂詞是 -1 */
+    fun learnedOrder(e: Entry): Int = phrases.keys.indexOf(key(e))
 
     /** 這個詞有沒有被記過（選過、或是自己組出來的詞） */
     fun remembers(e: Entry): Boolean = (bonus[key(e)] ?: 0f) > 0f || phrases.containsKey(key(e))

@@ -134,10 +134,21 @@ class ZhuyinEngine(private val dict: ZhuyinDict, private val user: UserScores) {
 
     private fun best(p: List<Pattern>): Entry? = lookup(p).maxByOrNull { scoreOf(it) }
 
+    /**
+     * 學過的、剛好是整段讀音的詞（自己組出來的詞、或從選字列挑過的詞），排好順序：
+     * 分數高的在前（最近學的會被調到最高），一樣高的話最近學的在前。
+     * 這些要排在「用有記憶的單字臨時拼出來的整句」前面。
+     */
+    private fun learnedWhole(p: List<Pattern>): List<Entry> =
+        lookup(p).filter { it.user || user.bonus(it) > 0f }
+            .sortedWith(compareByDescending<Entry> { scoreOf(it) }.thenByDescending { user.learnedOrder(it) })
+
     /** 整句轉換：找出分數加起來最高的切法 */
     fun convert(patterns: List<Pattern> = allPatterns()): List<Segment> {
         val n = patterns.size
         if (n == 0) return emptyList()
+        // 整段剛好是學過的詞：直接用它（跟選字列的第一個一樣）
+        if (n >= 2) learnedWhole(patterns).firstOrNull()?.let { return listOf(Segment(it.phrase, it)) }
         val bestScore = FloatArray(n + 1) { Float.NEGATIVE_INFINITY }
         val backLen = IntArray(n + 1)
         val backEntry = arrayOfNulls<Entry>(n + 1)
@@ -196,8 +207,9 @@ class ZhuyinEngine(private val dict: ZhuyinDict, private val user: UserScores) {
             val phrase = session.joinToString("") { it!!.phrase }
             val reading = session.joinToString(" ") { it!!.reading }
             val n = reading.count { it == ' ' } + 1
-            if (n in 2..MAX_LEARN_LEN && user.addPhrase(phrase, reading)) {
-                dict.addUserPhrase(phrase, reading)
+            if (n in 2..MAX_LEARN_LEN) {
+                if (user.addPhrase(phrase, reading)) dict.addUserPhrase(phrase, reading)
+                promoteLearned(phrase, reading)
             }
         }
         session.clear()
@@ -206,9 +218,23 @@ class ZhuyinEngine(private val dict: ZhuyinDict, private val user: UserScores) {
     }
 
     /**
+     * 剛學會的詞排到同一串注音（不管聲調，因為打字常常不打聲調）裡其他學過的詞前面，
+     * 下次打一樣的注音，第一個就是它；刪掉它的記憶，前一個學的就補上來。
+     */
+    private fun promoteLearned(phrase: String, reading: String) {
+        cache.clear()
+        val loose = reading.split(' ').map { Pattern(Bpmf.split(it).first, null) }
+        val all = dict.lookup(loose)
+        val me = all.firstOrNull { it.user && it.phrase == phrase && it.reading == reading } ?: return
+        val top = all.filter { it !== me && (it.user || user.bonus(it) > 0f) }.maxOfOrNull { scoreOf(it) } ?: return
+        if (scoreOf(me) <= top) user.pick(me, top)
+    }
+
+    /**
      * 選字列：
-     * 1. 整句轉換的結果
-     * 2. 從第一個字開始、由長到短的詞（例如打了 3 個字：三字詞 → 兩字詞 → 單字）
+     * 1. 學過的、剛好是整段注音的詞（最近學的在前）
+     * 2. 整句轉換的結果
+     * 3. 從第一個字開始、由長到短的詞（例如打了 3 個字：三字詞 → 兩字詞 → 單字）
      */
     fun candidates(): List<Candidate> {
         val p = allPatterns()
@@ -216,6 +242,7 @@ class ZhuyinEngine(private val dict: ZhuyinDict, private val user: UserScores) {
         val out = ArrayList<Candidate>()
         val seen = HashSet<String>()
         if (p.size >= 2) {
+            for (e in learnedWhole(p)) if (seen.add(e.phrase)) out.add(Candidate(e.phrase, p.size, listOf(e)))
             val segs = convert(p)
             if (segs.size > 1) {
                 val text = segs.joinToString("") { it.text }

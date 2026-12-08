@@ -66,4 +66,31 @@ class ForgetMemoryTest {
         assertEquals(before.take(5), e2.type("ㄙㄞˋㄉㄜ˙").candidates().map { it.text }.take(5))
         file.delete()
     }
+
+    /**
+     * 使用者回報的情況：學過「恖得」「賽德」，「淂」也被選過。
+     * 刪掉「賽德」之後，第一個要是學過的「恖得」，不能是用有記憶的單字臨時拼出來的「恖淂」。
+     */
+    @Test fun learnedWordComesBackFirst() {
+        val e = ZhuyinEngine(dict, UserScores(null))
+        fun learn(first: String, second: String) {
+            e.clear(); e.type("ㄙㄞㄉㄜ")
+            e.select(e.candidates().first { it.text == first && it.length == 1 })
+            e.select(e.candidates().first { it.text == second && it.length == 1 })
+            e.clear()
+        }
+        fun cands(): List<String> { e.clear(); return e.type("ㄙㄞㄉㄜ").candidates().map { it.text }.also { e.clear() } }
+        learn("恖", "得")
+        // 「淂」也被選過一次
+        e.clear(); e.type("ㄉㄜ"); e.select(e.candidates().first { it.text == "淂" }); e.clear()
+        learn("賽", "德")
+        // 最近學的「賽德」排第一，「恖得」緊接在後
+        assertEquals(listOf("賽德", "恖得"), cands().take(2))
+        e.clear(); e.type("ㄙㄞㄉㄜ")
+        assertTrue(e.forget(e.candidates().first()))
+        e.clear()
+        // 刪掉之後：學過的「恖得」補上第一個；直接按空白送出也是它
+        assertEquals("恖得", cands().first())
+        assertEquals("恖得", e.type("ㄙㄞㄉㄜ").commitAll())
+    }
 }
