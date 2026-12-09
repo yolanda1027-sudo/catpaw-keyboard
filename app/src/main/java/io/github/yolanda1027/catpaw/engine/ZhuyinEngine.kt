@@ -143,12 +143,16 @@ class ZhuyinEngine(private val dict: ZhuyinDict, private val user: UserScores) {
         lookup(p).filter { it.user || user.bonus(it) > 0f }
             .sortedWith(compareByDescending<Entry> { scoreOf(it) }.thenByDescending { user.learnedOrder(it) })
 
-    /** 整句轉換：找出分數加起來最高的切法 */
+    /** 整句轉換：整段剛好是學過的詞就用它（跟選字列的第一個一樣），不然找分數加起來最高的切法 */
     fun convert(patterns: List<Pattern> = allPatterns()): List<Segment> {
+        if (patterns.size >= 2) learnedWhole(patterns).firstOrNull()?.let { return listOf(Segment(it.phrase, it)) }
+        return bestPath(patterns)
+    }
+
+    /** 找出分數加起來最高的切法（選字列上「整句」那個選項也用這個，學過的詞另外列） */
+    private fun bestPath(patterns: List<Pattern>): List<Segment> {
         val n = patterns.size
         if (n == 0) return emptyList()
-        // 整段剛好是學過的詞：直接用它（跟選字列的第一個一樣）
-        if (n >= 2) learnedWhole(patterns).firstOrNull()?.let { return listOf(Segment(it.phrase, it)) }
         val bestScore = FloatArray(n + 1) { Float.NEGATIVE_INFINITY }
         val backLen = IntArray(n + 1)
         val backEntry = arrayOfNulls<Entry>(n + 1)
@@ -243,11 +247,10 @@ class ZhuyinEngine(private val dict: ZhuyinDict, private val user: UserScores) {
         val seen = HashSet<String>()
         if (p.size >= 2) {
             for (e in learnedWhole(p)) if (seen.add(e.phrase)) out.add(Candidate(e.phrase, p.size, listOf(e)))
-            val segs = convert(p)
+            val segs = bestPath(p)
             if (segs.size > 1) {
                 val text = segs.joinToString("") { it.text }
-                out.add(Candidate(text, p.size, segs.mapNotNull { it.entry }))
-                seen.add(text)
+                if (seen.add(text)) out.add(Candidate(text, p.size, segs.mapNotNull { it.entry }))
             }
         }
         for (len in minOf(ZhuyinDict.MAX_PHRASE_LEN, p.size) downTo 1) {
@@ -278,14 +281,19 @@ class ZhuyinEngine(private val dict: ZhuyinDict, private val user: UserScores) {
      */
     fun select(c: Candidate): String {
         val p = allPatterns()
+        // 選的不是畫面上的第一個（例如第一個是用有記憶的單字臨時拼出來的整句）：一樣要記住，下次排第一
+        val notFirst = c.length == p.size && candidates().firstOrNull()?.text.let { it != null && it != c.text }
         if (c.entries.size == 1 && c.length <= p.size) {
             // 自己從選字列挑的：如果不是原本的第一名，就讓它下次變第一名
             val e = c.entries[0]
-            val top = lookup(p.subList(0, c.length)).maxOfOrNull { scoreOf(it) } ?: scoreOf(e)
-            if (scoreOf(e) < top) {
-                user.pick(e, top)
+            val top = lookup(p.subList(0, c.length)).filter { it !== e }.maxOfOrNull { scoreOf(it) } ?: scoreOf(e)
+            if (scoreOf(e) < top || notFirst) {
+                user.pick(e, maxOf(top, scoreOf(e)))
                 sessionPicked = true
             }
+        } else if (c.entries.size >= 2 && notFirst) {
+            // 選了排在後面的整句組合（例如「比入」）：整段記成一個詞（finishSession 會記），下次排第一
+            sessionPicked = true
         }
         session.addAll(c.entries)
         cache.clear()

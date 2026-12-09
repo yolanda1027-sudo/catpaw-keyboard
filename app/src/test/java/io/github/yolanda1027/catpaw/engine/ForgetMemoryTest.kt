@@ -93,4 +93,31 @@ class ForgetMemoryTest {
         assertEquals("恖得", cands().first())
         assertEquals("恖得", e.type("ㄙㄞㄉㄜ").commitAll())
     }
+
+    /**
+     * 使用者回報：「比」「入」各自有記憶，打 ㄅㄧㄖ 第一個是臨時拼出來的「比入」；
+     * 選了「比如」之後，再打一次「比如」要排第一（最後選的優先）。
+     */
+    @Test fun lastPickedComesFirst() {
+        val us = UserScores(null)
+        val e = ZhuyinEngine(dict, us)
+        // 「比」「入」選過很多次（記憶很強）
+        fun boost(keys: String, w: String) {
+            e.clear(); e.type(keys)
+            us.pick(e.candidates().first { it.text == w && it.length == 1 }.entries[0], 0f)
+            e.clear()
+        }
+        fun cands(): List<String> { e.clear(); return e.type("ㄅㄧㄖ").candidates().map { it.text }.also { e.clear() } }
+        boost("ㄅㄧˇ", "比")
+        boost("ㄖㄨˋ", "入")
+        assertEquals("比入", cands().first())
+        assertEquals("比如", cands()[1])
+        // 選「比如」
+        e.clear(); e.type("ㄅㄧㄖ"); e.select(e.candidates().first { it.text == "比如" }); e.clear()
+        assertEquals("比如", cands().first())
+        assertEquals("比如", e.type("ㄅㄧㄖ").commitAll())
+        // 再選回「比入」：換它第一
+        e.clear(); e.type("ㄅㄧㄖ"); e.select(e.candidates().first { it.text == "比入" }); e.clear()
+        assertEquals("比入", cands().first())
+    }
 }
