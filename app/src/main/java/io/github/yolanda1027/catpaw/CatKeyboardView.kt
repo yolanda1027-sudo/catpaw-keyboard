@@ -240,8 +240,9 @@ class CatKeyboardView(
     private var popupRect = RectF()
 
     private fun popupOptionsFor(key: Key): PopupOptions? {
-        val sub = key.sub ?: return null
         if (key.act != Act.ZHUYIN && key.act != Act.TEXT) return null
+        // 沒有長按字的注音鍵（ㄦ）：一樣跳一個只有自己的小選單，放開就打它（跟其他注音鍵一樣有反應）
+        val sub = key.sub ?: return if (key.act == Act.ZHUYIN) PopupOptions(listOf(key.label), default = 0, main = 0) else null
         return if (sub.length == 1 && sub[0].isLetter() && sub[0].code < 128) {
             // 英文字母：大寫、注音、小寫，預設停在注音
             PopupOptions(listOf(sub.uppercase(), key.label, sub.lowercase()), default = 1, main = 1)
@@ -253,8 +254,12 @@ class CatKeyboardView(
                 val now = labelFor(key)
                 val other = if (now == l.uppercase()) l.lowercase() else l.uppercase()
                 PopupOptions(listOf(sub, now, other), default = 1, main = 1)
+            } else if (key.act == Act.ZHUYIN) {
+                // 注音鍵（ㄅ1、ㄉ2、˙7、ㄞ9、ㄝ…）：預設停在注音本身，長按放開不會打錯字；
+                // 手指滑到左邊的數字／符號再放開，才打那個
+                PopupOptions(listOf(sub, key.label), default = 1, main = 1)
             } else {
-                // 數字、符號：預設停在數字／符號（長按放開＝打數字，跟以前一樣）
+                // 其他鍵（例如「，」長按是「。」）：預設停在長按的那個字
                 PopupOptions(listOf(sub, key.label), default = 0, main = 1)
             }
         }
@@ -2440,7 +2445,7 @@ class CatKeyboardView(
         playEffect(kr)
         when {
             kr.key.act == Act.BACKSPACE -> handler.postDelayed(repeatRunnable, 400)
-            kr.key.sub != null || kr.key.act == Act.SPACE || kr.key.act == Act.CLIP || kr.key.act == Act.STICKER ||
+            kr.key.sub != null || kr.key.act == Act.ZHUYIN || kr.key.act == Act.SPACE || kr.key.act == Act.CLIP || kr.key.act == Act.STICKER ||
                 itemActions?.invoke(kr.key) != null ->
                 handler.postDelayed(longPressRunnable, prefs.longPressMs.toLong())
         }

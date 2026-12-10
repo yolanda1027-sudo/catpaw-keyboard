@@ -70,8 +70,10 @@ class ZhuyinEngine(private val dict: ZhuyinDict, private val user: UserScores) {
     fun typeSymbol(c: Char) {
         val slot = Bpmf.slot(c)
         if (slot < 0) return
-        if (current.isNotEmpty() && slot <= currentSlot) {
-            // 例如 ㄋㄧ 之後打 ㄏ：前一個字結束（沒打聲調）
+        // 前一個字結束（沒打聲調）：
+        // 1. 例如 ㄋㄧ 之後打 ㄏ（聲母只會在一個音的最前面）
+        // 2. 例如 ㄋㄧ 之後打 ㄦ：「ㄋㄧㄦ」不是一個音，ㄦ 是下一個字（李丹尼爾 不打聲調也打得出來）
+        if (current.isNotEmpty() && (slot <= currentSlot || !dict.isSyllablePrefix(current.toString() + c))) {
             done.add(Pattern(current.toString(), null))
             current.setLength(0)
         }

@@ -180,4 +180,21 @@ class ZhuyinEngineTest {
         val a = dict.associated('天')
         assertTrue("天 → 氣/空/下 expected in $a", a.any { it == "氣" || it == "空" || it == "下" })
     }
+
+    /** 不打聲調連著打：「ㄋㄧㄦ」不是一個音，ㄦ 自動變成下一個字 */
+    @Test fun tonelessNameWithEr() {
+        val e = engine().type("ㄌㄧㄉㄢㄋㄧㄦ")
+        assertEquals("ㄌㄧ ㄉㄢ ㄋㄧ ㄦ", e.readingText())
+        assertTrue(e.candidates().first().text.endsWith("丹尼爾"))
+        e.clear()
+        assertEquals("丹尼爾", convert("ㄉㄢㄋㄧㄦ"))
+    }
+
+    /** 第一次選了「李」，之後 ㄌㄧㄉㄢㄋㄧㄦ 直接就是「李丹尼爾」 */
+    @Test fun tonelessNameLearnsSurname() {
+        val e = engine().type("ㄌㄧㄉㄢㄋㄧㄦ")
+        e.select(e.candidates().first { it.text == "李" })
+        assertEquals("李丹尼爾", e.select(e.candidates().first { it.text == "丹尼爾" }))
+        assertEquals("李丹尼爾", e.type("ㄌㄧㄉㄢㄋㄧㄦ").commitAll())
+    }
 }

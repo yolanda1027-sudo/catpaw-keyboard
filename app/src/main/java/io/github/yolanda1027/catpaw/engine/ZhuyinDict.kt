@@ -54,6 +54,21 @@ class ZhuyinDict private constructor(
 
     val size: Int get() = index.values.sumOf { it.size }
 
+    /**
+     * 詞庫裡出現過的音（不含聲調）的所有開頭，例如「ㄋ」「ㄋㄧ」都是；「ㄋㄧㄦ」不是。
+     * 打字沒打聲調時，用來判斷下一個符號是接在這個音後面，還是另一個音的開始（ㄋㄧ ＋ ㄦ → 尼、爾）。
+     */
+    private val syllablePrefixes: Set<String> by lazy {
+        val bodies = HashSet<String>()
+        for (bucket in index.values) for (e in bucket) for (s in e.syllables) bodies.add(Bpmf.split(s).first)
+        val out = HashSet<String>()
+        for (b in bodies) for (i in 1..b.length) out.add(b.substring(0, i))
+        out
+    }
+
+    /** 這串注音（不含聲調）能不能是某個音的開頭 */
+    fun isSyllablePrefix(body: String): Boolean = body in syllablePrefixes
+
     companion object {
         const val MAX_PHRASE_LEN = 8
 
