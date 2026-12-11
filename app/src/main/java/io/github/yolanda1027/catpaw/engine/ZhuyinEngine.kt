@@ -110,6 +110,15 @@ class ZhuyinEngine(private val dict: ZhuyinDict, private val user: UserScores) {
         }
         if (current.isNotEmpty()) {
             current.setLength(current.length - 1)
+            if (current.isEmpty()) {
+                // 正在打的字刪光了：前一個字如果是被自動切開的（沒打聲調），接回來繼續打
+                // （例如 ㄐ 後面多按了 ㄉ 又刪掉，再打 ㄩㄝ 要是「ㄐㄩㄝ」，不是「ㄐ」「ㄩㄝ」兩個字）
+                val prev = done.lastOrNull()
+                if (prev != null && prev.tone == null) {
+                    done.removeAt(done.size - 1)
+                    current.append(prev.body)
+                }
+            }
             currentSlot = current.lastOrNull()?.let { Bpmf.slot(it) } ?: -1
             return true
         }

@@ -197,4 +197,23 @@ class ZhuyinEngineTest {
         assertEquals("李丹尼爾", e.select(e.candidates().first { it.text == "丹尼爾" }))
         assertEquals("李丹尼爾", e.type("ㄌㄧㄉㄢㄋㄧㄦ").commitAll())
     }
+
+    /**
+     * 使用者回報：多按了一個鍵又刪掉，後面打的字被分成兩個（ㄐ、ㄩㄝ → 九月）。
+     * 刪掉多打的字之後，前一個沒打完的字要接回來繼續打。
+     */
+    @Test fun deletingExtraKeyKeepsSyllable() {
+        val e = engine().type("ㄐㄉ")
+        assertEquals("ㄐ ㄉ", e.readingText())
+        e.backspace()
+        e.type("ㄩㄝ")
+        assertEquals("ㄐㄩㄝ", e.readingText())
+        assertTrue(e.candidates().take(5).map { it.text }.any { it == "覺" || it == "決" })
+        // 先選字、退回注音之後也一樣
+        val f = engine().type("ㄐㄩㄝㄉㄧㄥ")
+        f.select(f.candidates().first { it.length == 1 })
+        f.backspace() // 選好的字退回注音
+        f.type("ㄐ"); f.backspace() // 多按一個鍵又刪掉
+        assertEquals("ㄐㄩㄝ ㄉㄧㄥ", f.readingText())
+    }
 }
