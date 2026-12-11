@@ -1,9 +1,22 @@
 package io.github.yolanda1027.catpaw
 
 /**
- * 「最近使用」的符號／表情：釘選的照使用者排的順序放最前面，不會被擠掉；其他照最近用過的順序。
+ * 「最近使用」的符號／表情：釘選的照使用者排的順序放最前面，不會被擠掉；其他的照加進來的先後。
+ * 已經看得到的符號再打一次不會換位置（才不會打一次就全部亂跳、找不到）。
  */
 object Recents {
+    /**
+     * 打了 t 之後，最近使用變成什麼：
+     * - 釘選的、或已經在那一頁看得到的：不動
+     * - 還沒有（或被擠到看不到）：加在釘選的後面第一個，其他的往後一格，超過 cap 個就把最後一個拿掉
+     */
+    fun use(t: String, pins: List<String>, recent: List<String>, perPage: Int, cap: Int): List<String> {
+        if (t in pins) return recent
+        val visible = recent.filter { it !in pins }.take((perPage - pins.size).coerceAtLeast(0))
+        if (t in visible) return recent
+        return (listOf(t) + recent.filter { it != t }).take(cap)
+    }
+
     /** 那一頁要放什麼 */
     fun shown(pins: List<String>, recent: List<String>, perPage: Int): List<String> =
         pins.take(perPage) + recent.filter { it !in pins }.take((perPage - pins.size).coerceAtLeast(0))

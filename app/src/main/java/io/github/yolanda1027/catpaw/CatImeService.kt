@@ -808,16 +808,16 @@ class CatImeService : InputMethodService(), CatKeyboardView.Listener,
         prefs.recentSymbols.split('\u0001').filter { it.isNotEmpty() }
 
     private fun addRecentSymbol(s: String) {
-        val list = listOf(s) + recentSymbols().filter { it != s }
-        prefs.recentSymbols = list.take(Symbols.PER_PAGE).joinToString("\u0001")
+        val list = Recents.use(s, pinned(SYM), recentSymbols(), Symbols.PER_PAGE, Symbols.PER_PAGE)
+        prefs.recentSymbols = list.joinToString("\u0001")
     }
 
     private fun recentKaomoji(): List<String> =
         prefs.recentKaomoji.split('\u0001').filter { it.isNotEmpty() }
 
     private fun addRecentKaomoji(s: String) {
-        val list = listOf(s) + recentKaomoji().filter { it != s }
-        prefs.recentKaomoji = list.take(Symbols.PER_PAGE_WIDE).joinToString("\u0001")
+        val list = Recents.use(s, emptyList(), recentKaomoji(), Symbols.PER_PAGE_WIDE, Symbols.PER_PAGE_WIDE)
+        prefs.recentKaomoji = list.joinToString("\u0001")
     }
 
     /** 顏文字模式的分類列：◁ 回去、最近使用（時鐘）、各小分類 */
@@ -853,8 +853,8 @@ class CatImeService : InputMethodService(), CatKeyboardView.Listener,
     private fun recentEmoji(): List<String> = prefs.recentEmoji.split('\u0001').filter { it.isNotEmpty() }
 
     private fun addRecentEmoji(s: String) {
-        val list = listOf(s) + recentEmoji().filter { it != s }
-        prefs.recentEmoji = list.take(Emojis.PER_PAGE).joinToString("\u0001")
+        val list = Recents.use(s, pinned(EMO), recentEmoji(), Emojis.PER_PAGE, Emojis.PER_PAGE)
+        prefs.recentEmoji = list.joinToString("\u0001")
     }
 
     private fun emojiItems(): List<String> =

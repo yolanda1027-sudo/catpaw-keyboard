@@ -76,4 +76,23 @@ class RecentsTest {
         assertEquals("直接放開＝取消", "👍" to "cancel", got)
         assertNull(typed) // 長按選單不會打字
     }
+
+    /** 打了已經看得到的：位置不動；新的：排在釘選後面第一個，其他往後一格 */
+    @Test fun usedSymbolsDoNotJumpAround() {
+        val pins = listOf("★")
+        var recent = listOf("，", "。", "？")
+        fun use(t: String) { recent = Recents.use(t, pins, recent, perPage = 4, cap = 4) }
+        // 已經在最近使用裡：不動
+        use("。")
+        assertEquals(listOf("★", "，", "。", "？"), Recents.shown(pins, recent, 4))
+        // 釘選的：不動
+        use("★")
+        assertEquals(listOf("★", "，", "。", "？"), Recents.shown(pins, recent, 4))
+        // 新的：釘選後面第一個，最後一個被擠掉
+        use("！")
+        assertEquals(listOf("★", "！", "，", "。"), Recents.shown(pins, recent, 4))
+        // 被擠到看不到的「？」再打一次：回來排在釘選後面
+        use("？")
+        assertEquals(listOf("★", "？", "！", "，"), Recents.shown(pins, recent, 4))
+    }
 }
