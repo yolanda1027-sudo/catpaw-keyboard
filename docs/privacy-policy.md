@@ -60,7 +60,7 @@
 
 ## 開放原始碼
 
-本 App 的原始碼公開在 GitHub：<https://github.com/yolanda1027-sudo/catpaw-keyboard>，任何人都可以檢查本 App 實際上做了什麼。
+本 App 的原始碼公開在 GitHub：<https://github.com/catpawkb/catpaw-keyboard>，任何人都可以檢查本 App 實際上做了什麼。
 
 ## 政策變更
 
@@ -68,7 +68,7 @@
 
 ## 聯絡我們
 
-對本政策有任何問題，歡迎到 GitHub 提出 Issue：<https://github.com/yolanda1027-sudo/catpaw-keyboard/issues>
+對本政策有任何問題，歡迎到 GitHub 提出 Issue：<https://github.com/catpawkb/catpaw-keyboard/issues>
 <!-- TODO 上架前：填上 Play Console 登記的開發者聯絡信箱 -->
 或寄信到：（開發者聯絡信箱）
 
@@ -108,8 +108,8 @@ Uninstalling the App deletes all of the above.
 
 **Children:** The App does not collect personal data from anyone, including children.
 
-**Source code:** <https://github.com/yolanda1027-sudo/catpaw-keyboard>
+**Source code:** <https://github.com/catpawkb/catpaw-keyboard>
 
 **Changes:** Changes to this policy will be posted on this page with a new effective date.
 
-**Contact:** <https://github.com/yolanda1027-sudo/catpaw-keyboard/issues> or (developer contact email).
+**Contact:** <https://github.com/catpawkb/catpaw-keyboard/issues> or (developer contact email).

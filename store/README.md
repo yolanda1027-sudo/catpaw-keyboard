@@ -1,6 +1,6 @@
 # 主題下載區
 
-網址：https://yolanda1027-sudo.github.io/catpaw-keyboard/
+網址：https://catpawkb.github.io/catpaw-keyboard/
 
 App 的「主題」頁有一顆「🛍️ 主題下載區」，按了會用瀏覽器打開這個網址。
 使用者在網頁按「下載」，再點下載好的檔案（或在 App 裡「📥 匯入主題檔」）就能匯入。

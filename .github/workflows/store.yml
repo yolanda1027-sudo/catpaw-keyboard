@@ -1,7 +1,7 @@
 name: 主題下載區
 
 # store/themes 放了新的主題檔（或改了網頁）就重新做網站，放到 GitHub Pages：
-# https://yolanda1027-sudo.github.io/catpaw-keyboard/
+# https://catpawkb.github.io/catpaw-keyboard/
 # 第一次要先到 repo 的 Settings → Pages → Build and deployment → Source 選「GitHub Actions」。
 on:
   push:

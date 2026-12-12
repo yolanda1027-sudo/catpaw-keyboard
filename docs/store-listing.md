@@ -12,8 +12,8 @@
 | 類別 | 工具（Tools） | |
 | 標記 | 鍵盤、個人化 | 依 Play Console 提供的選項挑 |
 | 聯絡信箱 | （必填，會公開顯示在商店頁） | |
-| 網站 | https://github.com/yolanda1027-sudo/catpaw-keyboard | 選填 |
-| 隱私權政策網址 | https://github.com/yolanda1027-sudo/catpaw-keyboard/blob/HEAD/docs/privacy-policy.md | 必填 |
+| 網站 | https://github.com/catpawkb/catpaw-keyboard | 選填 |
+| 隱私權政策網址 | https://github.com/catpawkb/catpaw-keyboard/blob/HEAD/docs/privacy-policy.md | 必填 |
 
 備選 App 名稱：
 - 貓爪鍵盤 – 注音輸入法

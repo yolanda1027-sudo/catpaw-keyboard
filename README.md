@@ -6,7 +6,7 @@
 |---|---|
 | ![classic](docs/classic-zhuyin.png) | ![classic light](docs/classic-light-zhuyin.png) |
 
-App 內建這兩個主題。粉紅縫線、馬卡龍、古書系列等其他主題在 [主題下載區](https://yolanda1027-sudo.github.io/catpaw-keyboard/)（App 的「主題」頁有按鈕），下載後點一下就能匯入。
+App 內建這兩個主題。粉紅縫線、馬卡龍、古書系列等其他主題在 [主題下載區](https://catpawkb.github.io/catpaw-keyboard/)（App 的「主題」頁有按鈕），下載後點一下就能匯入。
 
 ## 安裝到手機
 
@@ -19,13 +19,15 @@ App 內建這兩個主題。粉紅縫線、馬卡龍、古書系列等其他主�
 
 之後有新版本時，下載新的 APK 直接安裝，就會覆蓋更新，不用先移除舊版。
 
+> v0.70 換了套件名稱：v0.69 以前裝的是另一個 App，不會被覆蓋。想保留主題的話，先在舊版「主題」→「⋯」→「匯出成主題檔」，裝好新版再匯入，然後把舊版移除。
+
 這裡下載的是**測試版**，App 名稱是「貓爪鍵盤 測試版」（圖示是淺藍底），
 跟 Google Play 上的正式版是兩個不同的 App，可以同時裝在手機上，設定、主題各自分開。
 
 ### 家人版（正式版）
 
 想用比較穩定的版本，下載 Releases 裡「家人版」的 `catpaw-keyboard.apk`
-（固定連結：<https://github.com/yolanda1027-sudo/catpaw-keyboard/releases/download/family/catpaw-keyboard.apk>）。
+（固定連結：<https://github.com/catpawkb/catpaw-keyboard/releases/download/family/catpaw-keyboard.apk>）。
 App 名稱是「貓爪鍵盤」，只有在測試版的功能確認沒問題之後才會更新。
 
 ## 開發進度

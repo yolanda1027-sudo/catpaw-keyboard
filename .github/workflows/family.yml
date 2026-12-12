@@ -7,7 +7,7 @@ name: Family version (給家人的正式版)
 #     ・選 ccr-dd7ad214-r4eofc（測試版的分支）＝把測試版目前的功能升級成家人版
 #     ・選 family ＝不換程式，只是重新打包一次
 # 打包好的 APK 固定放在同一個連結（Releases 裡的 family）：
-#   https://github.com/yolanda1027-sudo/catpaw-keyboard/releases/download/family/catpaw-keyboard.apk
+#   https://github.com/catpawkb/catpaw-keyboard/releases/download/family/catpaw-keyboard.apk
 #
 # 需要的 Secret 跟 release.yml 一樣：CATPAW_UPLOAD_KEYSTORE_B64、CATPAW_UPLOAD_PASSWORD
 on:
