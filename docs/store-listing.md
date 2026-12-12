@@ -11,7 +11,7 @@
 | 簡短說明 | 可以自己設計主題的注音鍵盤：貼圖案、換背景、做貼圖，打的字只留在手機裡 | 35 / 80 |
 | 類別 | 工具（Tools） | |
 | 標記 | 鍵盤、個人化 | 依 Play Console 提供的選項挑 |
-| 聯絡信箱 | （必填，會公開顯示在商店頁） | |
+| 聯絡信箱 | xilumestudio@gmail.com | 必填，會公開顯示在商店頁 |
 | 網站 | https://github.com/catpawkb/catpaw-keyboard | 選填 |
 | 隱私權政策網址 | https://github.com/catpawkb/catpaw-keyboard/blob/HEAD/docs/privacy-policy.md | 必填 |
 

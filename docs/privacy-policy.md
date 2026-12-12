@@ -69,8 +69,7 @@
 ## 聯絡我們
 
 對本政策有任何問題，歡迎到 GitHub 提出 Issue：<https://github.com/catpawkb/catpaw-keyboard/issues>
-<!-- TODO 上架前：填上 Play Console 登記的開發者聯絡信箱 -->
-或寄信到：（開發者聯絡信箱）
+或寄信到：<xilumestudio@gmail.com>
 
 ---
 
@@ -112,4 +111,4 @@ Uninstalling the App deletes all of the above.
 
 **Changes:** Changes to this policy will be posted on this page with a new effective date.
 
-**Contact:** <https://github.com/catpawkb/catpaw-keyboard/issues> or (developer contact email).
+**Contact:** <https://github.com/catpawkb/catpaw-keyboard/issues> or <xilumestudio@gmail.com>.
