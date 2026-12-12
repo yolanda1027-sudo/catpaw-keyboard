@@ -3,7 +3,7 @@
 每一頁的按鍵排列從 App 匯出（跟鍵盤真正的排法一樣），不用在這裡另外抄一份：
   ./gradlew testDebugUnitTest --tests '*TemplateLayoutsTest*'   → app/build/template-layouts.json
 再畫圖：
-  python3 tools/make_theme_templates.py app/src/main/assets/fonts/jf-openhuninn.ttf app/build/template-layouts.json docs/theme-templates
+  python3 tools/make_theme_templates.py app/src/main/assets/fonts/jf-openhuninn.ttf app/build/template-layouts.json <輸出資料夾>
 
 以手機寬 1080px、1dp = 2.625px、按鍵高度預設 45 計算（大多數 1080 寬的手機在這附近，差一點點沒關係，App 裡可以裁切）。
 """
