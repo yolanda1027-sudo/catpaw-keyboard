@@ -21,7 +21,7 @@ class ThemeRetireTest {
     @Test fun notInBuiltInList() {
         assertFalse(ThemeStore.isBuiltIn("catpaw"))
         assertFalse(ThemeStore.list(ctx, Prefs(ctx)).any { it.name == "貓爪肉球" })
-        assertEquals(14, ThemeStore.BUILT_IN.size) // 拿掉貓爪肉球、加了經典淺色
+        assertEquals(3, ThemeStore.BUILT_IN.size) // 經典深色、經典淺色、自訂配色
     }
 
     @Test fun unusedJustDisappears() {

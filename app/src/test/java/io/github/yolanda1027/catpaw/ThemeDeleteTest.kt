@@ -33,18 +33,18 @@ class ThemeDeleteTest {
 
     @Test fun deleteAndRestoreBuiltIn() {
         val p = live()
-        // 粉紅縫線改過，然後刪掉
-        ThemeStore.applyTheme(ctx, p, "stitch")
+        // 經典淺色改過，然後刪掉
+        ThemeStore.applyTheme(ctx, p, "classic_light")
         KeyStyles.save(p, KeyStyles.EMPTY.with("enter", KeyStyle(bg = Color.RED)))
         ThemeStore.applyTheme(ctx, p, "classic")
-        ThemeStore.delete(ctx, p, "stitch")
-        assertFalse("stitch" in ids())
-        assertFalse(ThemeStore.exists(ctx, "stitch"))
-        assertEquals(setOf("stitch"), ThemeStore.hiddenBuiltIns(p))
+        ThemeStore.delete(ctx, p, "classic_light")
+        assertFalse("classic_light" in ids())
+        assertFalse(ThemeStore.exists(ctx, "classic_light"))
+        assertEquals(setOf("classic_light"), ThemeStore.hiddenBuiltIns(p))
         // 加回來：原本的樣子
-        ThemeStore.restoreBuiltIn(ctx, p, "stitch")
-        assertTrue("stitch" in ids())
-        ThemeStore.applyTheme(ctx, p, "stitch")
+        ThemeStore.restoreBuiltIn(ctx, p, "classic_light")
+        assertTrue("classic_light" in ids())
+        ThemeStore.applyTheme(ctx, p, "classic_light")
         assertTrue("改過的地方沒有留著", KeyStyles.load(p).map.isEmpty())
     }
 
@@ -75,19 +75,19 @@ class ThemeDeleteTest {
 
     @Test fun renameBuiltIn() {
         val p = live()
-        ThemeStore.rename(ctx, p, "stitch", "我的縫線")
-        assertEquals("我的縫線", ThemeStore.nameOf(ctx, "stitch"))
-        assertTrue(ThemeStore.list(ctx, p).any { it.id == "stitch" && it.name == "我的縫線" })
+        ThemeStore.rename(ctx, p, "classic_light", "我的淺色")
+        assertEquals("我的淺色", ThemeStore.nameOf(ctx, "classic_light"))
+        assertTrue(ThemeStore.list(ctx, p).any { it.id == "classic_light" && it.name == "我的淺色" })
         // 跟別的主題同名：自動加 (2)
-        ThemeStore.rename(ctx, p, "macaron_mint", "我的縫線")
-        assertEquals("我的縫線 (2)", ThemeStore.nameOf(ctx, "macaron_mint"))
+        ThemeStore.rename(ctx, p, "custom", "我的淺色")
+        assertEquals("我的淺色 (2)", ThemeStore.nameOf(ctx, "custom"))
         // 改回原本的名字
-        ThemeStore.rename(ctx, p, "stitch", "粉紅縫線")
-        assertEquals("粉紅縫線", ThemeStore.nameOf(ctx, "stitch"))
+        ThemeStore.rename(ctx, p, "classic_light", "經典淺色")
+        assertEquals("經典淺色", ThemeStore.nameOf(ctx, "classic_light"))
         // 刪掉再加回來：名字也回到原本的
-        ThemeStore.delete(ctx, p, "macaron_mint")
-        ThemeStore.restoreBuiltIn(ctx, p, "macaron_mint")
-        assertEquals(ThemeStore.builtInTitle("macaron_mint"), ThemeStore.nameOf(ctx, "macaron_mint"))
+        ThemeStore.delete(ctx, p, "custom")
+        ThemeStore.restoreBuiltIn(ctx, p, "custom")
+        assertEquals(ThemeStore.builtInTitle("custom"), ThemeStore.nameOf(ctx, "custom"))
     }
 
 
@@ -96,8 +96,8 @@ class ThemeDeleteTest {
         val root = a.window.decorView
         val all = views(root)
         assertFalse("不再分「內建主題」", all.any { it is android.widget.TextView && it.text == "內建主題" })
-        // 粉紅縫線那一列的「⋯」→ 刪除 → 確定
-        val rb = all.first { it is RadioButton && it.text == "粉紅縫線" }
+        // 經典淺色那一列的「⋯」→ 刪除 → 確定
+        val rb = all.first { it is RadioButton && it.text == "經典淺色" }
         val dots = (rb.parent as ViewGroup).let { row -> (0 until row.childCount).map { row.getChildAt(it) } }.first { it is Button && it !is RadioButton && (it as Button).text == "⋯" }
         dots.performClick()
         val menu = ShadowAlertDialog.getLatestAlertDialog()
@@ -107,7 +107,7 @@ class ThemeDeleteTest {
         ShadowLooper.idleMainLooper()
         ShadowAlertDialog.getLatestAlertDialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
         ShadowLooper.idleMainLooper()
-        assertFalse("stitch" in ids())
+        assertFalse("classic_light" in ids())
         // 最下面出現「加回刪掉的內建主題」
         val back = views(a.window.decorView).first { it is Button && it.text.toString().startsWith("↩️ 加回刪掉的內建主題") } as Button
         render(a, "theme-list-unified")
@@ -117,7 +117,7 @@ class ThemeDeleteTest {
         shadowOf(pick).clickOnItem(0)
         pick.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
         ShadowLooper.idleMainLooper()
-        assertTrue("stitch" in ids())
+        assertTrue("classic_light" in ids())
     }
 
     private fun shadowOf(d: android.app.AlertDialog) = org.robolectric.Shadows.shadowOf(d)

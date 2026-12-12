@@ -48,9 +48,9 @@ class ThemeStoreTest {
         p.zhFont = "wenkai"
         p.keyHeightDp = 52
 
-        ThemeStore.applyTheme(ctx, p, "stitch")
-        assertEquals("stitch", p.theme)
-        assertTrue("換到粉紅縫線：按鍵樣式不跟過去", KeyStyles.load(p).map.isEmpty())
+        ThemeStore.applyTheme(ctx, p, "classic_light")
+        assertEquals("classic_light", p.theme)
+        assertTrue("換到經典淺色：按鍵樣式不跟過去", KeyStyles.load(p).map.isEmpty())
         assertTrue(Decals.load(p).isEmpty())
         assertTrue(p.funcStickers.isEmpty())
         assertEquals(45, p.keyHeightDp)
@@ -66,7 +66,7 @@ class ThemeStoreTest {
 
         val list = ThemeStore.list(ctx, p)
         assertTrue(list.first { it.id == "classic" }.modified)
-        assertFalse(list.first { it.id == "stitch" }.modified)
+        assertFalse(list.first { it.id == "classic_light" }.modified)
     }
 
     @Test fun resetBuiltInAndUserThemes() {
@@ -98,7 +98,7 @@ class ThemeStoreTest {
         val mine = Decals.storeBytes(ctx, png(Color.GREEN))!!
         Decals.save(p, listOf(Decal("d1", Decal.BG, Decal.FILE + mine)))
         // 別人的主題檔：換底色、帶一張功能鍵貼圖、一個圖案
-        val other = ThemeStore.withTemp(ctx, ThemeStore.factory("magic_yellow")) { t ->
+        val other = ThemeStore.withTemp(ctx, ThemeStore.factory("classic_light")) { t ->
             val img = Decals.storeBytes(ctx, png(Color.YELLOW))!!
             Decals.save(t, listOf(Decal("x", Decal.BG, Decal.FILE + img)))
             Stickers.setBytes(ctx, t, StickerSlot.ENTER, png(Color.MAGENTA))
@@ -115,7 +115,7 @@ class ThemeStoreTest {
         assertEquals("赫夫帕夫", ThemeStore.nameOf(ctx, id))
 
         ThemeStore.applyTheme(ctx, q, id)
-        assertEquals("magic_yellow", q.theme)
+        assertEquals("classic_light", q.theme)
         assertEquals("x", Decals.load(q).single().id)
         assertNotNull(Stickers.file(ctx, q, StickerSlot.ENTER))
         assertTrue("匯入的圖還在", File(Decals.dir(ctx), Decals.load(q).single().fileName).exists())
@@ -188,18 +188,18 @@ class ThemeStoreTest {
     }
 
     @Test fun studioEditsOtherThemeWithoutApplying() {
-        val a = studio(Intent().putExtra(StudioActivity.EXTRA_THEME, "stitch"))
+        val a = studio(Intent().putExtra(StudioActivity.EXTRA_THEME, "classic_light"))
         val work = Prefs(ctx, ThemeStore.WORK)
-        assertEquals("工作室打開的是粉紅縫線", "stitch", work.theme)
+        assertEquals("工作室打開的是經典淺色", "classic_light", work.theme)
         assertEquals("classic", live().theme)
         Decals.save(work, listOf(Decal("d1", Decal.BG, "shape:heart")))
         call(a, "save", null)
-        // 編輯歸編輯、套用歸套用：只存進粉紅縫線，不問、鍵盤不換
+        // 編輯歸編輯、套用歸套用：只存進經典淺色，不問、鍵盤不換
         assertTrue(ShadowAlertDialog.getLatestAlertDialog()?.isShowing != true)
         assertEquals("classic", ThemeStore.activeId(live()))
         assertTrue(Decals.load(live()).isEmpty())
         // 之後在主題清單點它才套用：存的東西都在
-        ThemeStore.applyTheme(ctx, live(), "stitch")
+        ThemeStore.applyTheme(ctx, live(), "classic_light")
         assertEquals(1, Decals.load(live()).size)
     }
 
@@ -240,13 +240,13 @@ class ThemeStoreTest {
     /** 升級：以前全部主題共用的自訂清掉（使用者選的），舊的功能鍵貼圖檔刪掉 */
     @Test fun migrationClearsOldSharedCustomizations() {
         val p = live()
-        p.theme = "stitch"
+        p.theme = "classic_light"
         KeyStyles.save(p, KeyStyles.EMPTY.with("enter", KeyStyle(bg = Color.RED)))
         Decals.save(p, listOf(Decal("d1", Decal.BG, "shape:heart")))
         val old = File(ctx.filesDir, "sticker_enter.png").apply { writeBytes(png(Color.RED)) }
         ThemeStore.migrate(ctx, p)
-        assertEquals("stitch", p.theme)
-        assertEquals("stitch", ThemeStore.activeId(p))
+        assertEquals("classic_light", p.theme)
+        assertEquals("classic_light", ThemeStore.activeId(p))
         assertTrue(KeyStyles.load(p).map.isEmpty())
         assertTrue(Decals.load(p).isEmpty())
         assertFalse(old.exists())
@@ -259,7 +259,7 @@ class ThemeStoreTest {
     /** 匯入的主題：改過之後「恢復」是變回匯入時的樣子，不是清成底色主題 */
     @Test fun restoreToImportedLook() {
         val p = live()
-        val json = ThemeStore.withTemp(ctx, ThemeStore.factory("magic_yellow")) { t ->
+        val json = ThemeStore.withTemp(ctx, ThemeStore.factory("classic_light")) { t ->
             val img = Decals.storeBytes(ctx, png(Color.YELLOW))!!
             Decals.save(t, listOf(Decal("x", Decal.BG, Decal.FILE + img)))
             KeyStyles.save(t, KeyStyles.EMPTY.with("enter", KeyStyle(bg = Color.RED)))
@@ -290,7 +290,7 @@ class ThemeStoreTest {
         val w = Prefs(ctx, ThemeStore.WORK)
         assertEquals("Enter 回到匯入時的紅色", Color.RED, KeyStyles.load(w).map["enter"]!!.bg)
         assertEquals("圖案回來了", importedImg, Decals.load(w).single().fileName)
-        assertEquals("底色主題不變", "magic_yellow", w.theme)
+        assertEquals("底色主題不變", "classic_light", w.theme)
         assertEquals("還沒儲存，鍵盤不變", Color.BLUE, KeyStyles.load(live()).map["enter"]!!.bg)
 
         // 設定的「⋯ → 恢復成匯入時的樣子」：整個變回去
@@ -356,7 +356,7 @@ class ThemeStoreTest {
         KeyStyles.save(p, KeyStyles.EMPTY.with("space", KeyStyle(bg = Color.RED)))
         val id = ThemeStore.create(ctx, p, "舊主題", ThemeStore.snapshot(p)) // 存起來的（也有原本的樣子）
         ThemeStore.migrate(ctx, p)
-        assertEquals(3, p.sp.getInt("theme_store", 0)) // 升級會一路做到最新（3：拿掉貓爪肉球）
+        assertEquals(4, p.sp.getInt("theme_store", 0)) // 升級會一路做到最新（4：只留經典深色、淺色）
         assertEquals(Color.RED, KeyStyles.load(p).map["en/space"]!!.bg)
         for (snap in listOf(ThemeStore.load(ctx, p, id), ThemeStore.origin(ctx, id)!!)) {
             val ks = ThemeStore.withTemp(ctx, snap) { KeyStyles.load(it) }

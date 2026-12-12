@@ -30,20 +30,20 @@ class StudioEditApartTest {
         assertEquals("classic", ThemeStore.activeId(live))
         val a = Robolectric.buildActivity(StudioActivity::class.java).setup().get()
         assertEquals("鍵盤正在用這個主題", a.actionBar!!.subtitle)
-        // 首頁的「換一個主題編輯」→ 選粉紅縫線
+        // 首頁的「換一個主題編輯」→ 選經典淺色
         (views(a.window.decorView).first { it is Button && it.text.toString().startsWith("🎨 換一個主題編輯") } as Button).performClick()
         ShadowLooper.idleMainLooper()
         val pick = ShadowAlertDialog.getLatestAlertDialog()
         val labels = (0 until pick.listView.adapter.count).map { pick.listView.adapter.getItem(it).toString() }
         assertTrue(labels.toString(), labels.any { it.startsWith("✏️ 經典深色") && it.endsWith("（鍵盤正在用）") })
-        shadowOf(pick).clickOnItem(labels.indexOf("粉紅縫線"))
+        shadowOf(pick).clickOnItem(labels.indexOf("經典淺色"))
         ShadowLooper.idleMainLooper()
         val f = StudioActivity::class.java.getDeclaredField("themeId").apply { isAccessible = true }
-        assertEquals("stitch", f.get(a))
+        assertEquals("classic_light", f.get(a))
         assertEquals("換主題編輯，鍵盤沒換", "classic", ThemeStore.activeId(Prefs(ctx)))
-        // 改一下、儲存：只存進粉紅縫線，不問要不要套用、鍵盤也不換
+        // 改一下、儲存：只存進經典淺色，不問要不要套用、鍵盤也不換
         val work = Prefs(ctx, ThemeStore.WORK)
-        assertEquals("stitch", work.theme)
+        assertEquals("classic_light", work.theme)
         KeyStyles.save(work, KeyStyles.EMPTY.with("enter", KeyStyle(bg = Color.RED)))
         StudioActivity::class.java.getDeclaredField("prefs").apply { isAccessible = true }.set(a, work)
         val dialogsBefore = ShadowAlertDialog.getShownDialogs().size
@@ -53,7 +53,7 @@ class StudioEditApartTest {
         assertTrue(ShadowToast.getTextOfLatestToast(), ShadowToast.getTextOfLatestToast().contains("鍵盤還是用「經典深色」"))
         assertEquals("classic", ThemeStore.activeId(Prefs(ctx)))
         assertTrue("鍵盤上的樣子沒變", KeyStyles.load(Prefs(ctx)).map.isEmpty())
-        assertEquals(Color.RED, KeyStyles.load(ThemeStore.load(ctx, Prefs(ctx), "stitch").let { snap ->
+        assertEquals(Color.RED, KeyStyles.load(ThemeStore.load(ctx, Prefs(ctx), "classic_light").let { snap ->
             ThemeStore.withTemp(ctx, snap) { it } }).map["enter"]?.bg)
     }
 }

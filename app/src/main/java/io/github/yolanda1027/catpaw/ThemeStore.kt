@@ -36,10 +36,14 @@ object ThemeStore {
 
     data class Info(val id: String, val name: String, val builtIn: Boolean, val modified: Boolean)
 
+    /** 裝好 App 就有的主題。其他主題放在主題下載區（repo 的 store/themes），要用再下載匯入 */
     val BUILT_IN: List<Pair<String, String>>
-        get() = listOf("classic" to "經典深色", "classic_light" to "經典淺色", "stitch" to "粉紅縫線") +
-            MacaronTheme.PALETTES.map { it.id to it.title } + MagicTheme.PALETTES.map { it.id to it.title } +
-            listOf("custom" to "自訂配色")
+        get() = listOf("classic" to "經典深色", "classic_light" to "經典淺色", "custom" to "自訂配色")
+
+    /** v0.69 移到主題下載區的主題（畫法還在，主題檔照樣匯入得進來） */
+    val MOVED_TO_STORE: List<Pair<String, String>>
+        get() = listOf("stitch" to "粉紅縫線") +
+            MacaronTheme.PALETTES.map { it.id to it.title } + MagicTheme.PALETTES.map { it.id to it.title }
 
     fun isBuiltIn(id: String) = BUILT_IN.any { it.first == id }
 
@@ -389,6 +393,11 @@ object ThemeStore {
             // 「貓爪肉球」不再是內建主題（v0.67）
             retireBuiltIn(ctx, live, "catpaw", "貓爪肉球")
             live.sp.edit().putInt("theme_store", 3).commit()
+        }
+        if (live.sp.getInt("theme_store", 0) < 4) {
+            // 只留經典深色、經典淺色，其他搬到主題下載區（v0.69）；正在用、改過的變成「我的主題」留著
+            for ((id, title) in MOVED_TO_STORE) retireBuiltIn(ctx, live, id, title)
+            live.sp.edit().putInt("theme_store", 4).commit()
         }
     }
 

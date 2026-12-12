@@ -1,0 +1,21 @@
+{
+  "format": "catpaw-keyboard-theme",
+  "version": 1,
+  "pages": 2,
+  "name": "古書・靛藍 📘",
+  "theme": "magic_blue",
+  "colors": {
+    "bg": "#FDF0F5",
+    "key": "#FFFFFF",
+    "text": "#5B4B57",
+    "sub": "#B59AAB",
+    "accent": "#F49AB7"
+  },
+  "keyHeight": 45,
+  "fonts": {
+    "zh": "system",
+    "zhuyin": "system",
+    "en": "system"
+  },
+  "effect": "none"
+}
