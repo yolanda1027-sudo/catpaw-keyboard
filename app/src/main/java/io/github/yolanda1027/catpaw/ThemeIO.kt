@@ -136,7 +136,7 @@ object ThemeIO {
     }
 
     private val knownThemes: Set<String> by lazy {
-        setOf("classic", "stitch", "catpaw", "custom") +
+        setOf("classic", "classic_light", "stitch", "catpaw", "custom") +
             MacaronTheme.PALETTES.map { it.id } + MagicTheme.PALETTES.map { it.id }
     }
 

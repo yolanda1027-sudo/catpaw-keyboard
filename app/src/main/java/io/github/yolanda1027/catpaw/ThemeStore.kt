@@ -37,7 +37,7 @@ object ThemeStore {
     data class Info(val id: String, val name: String, val builtIn: Boolean, val modified: Boolean)
 
     val BUILT_IN: List<Pair<String, String>>
-        get() = listOf("classic" to "經典深色", "stitch" to "粉紅縫線") +
+        get() = listOf("classic" to "經典深色", "classic_light" to "經典淺色", "stitch" to "粉紅縫線") +
             MacaronTheme.PALETTES.map { it.id to it.title } + MagicTheme.PALETTES.map { it.id to it.title } +
             listOf("custom" to "自訂配色")
 

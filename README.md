@@ -2,9 +2,9 @@
 
 一個 Android 注音輸入法。標準注音排列，按鍵大小、微震動都可以調，外觀可以自由打扮，還能用主題工作室自己設計。
 
-| 經典深色 | 粉紅縫線 |
-|---|---|
-| ![classic](docs/classic-zhuyin.png) | ![stitch](docs/stitch-zhuyin.png) |
+| 經典深色 | 經典淺色 | 粉紅縫線 |
+|---|---|---|
+| ![classic](docs/classic-zhuyin.png) | ![classic light](docs/classic-light-zhuyin.png) | ![stitch](docs/stitch-zhuyin.png) |
 
 ## 安裝到手機
 

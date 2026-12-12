@@ -486,17 +486,23 @@ abstract class KbTheme(protected val dp: Float) {
  * 經典深色（v0.54 改版「夜貓粉」）：偏黑的冷灰底、圓角方塊按鍵、膠囊形的選中標記，
  * 強調色是柔粉紅（Enter、長按選單選中的那格）。以前的版本是照 Google 注音深色版量的，太像了。
  */
-class ClassicTheme(dp: Float) : KbTheme(dp) {
-    override val bg = Color.parseColor("#23262E")
-    override val topBar = Color.parseColor("#1C1F25")
-    private val keyColor = Color.parseColor("#30343E")
-    private val funcColor = Color.parseColor("#292C34")
-    override val tabSelected = keyColor
-    override val text = Color.parseColor("#ECE8EF")
-    override val textDim = Color.parseColor("#9C98A6")
+/**
+ * 經典：深色（經典深色）、淺色（經典淺色）兩組顏色，畫法一樣。
+ * 淺色的按鍵是白的，下面多一條淡淡的影子，才看得出按鍵的邊。
+ */
+class ClassicTheme(dp: Float, private val light: Boolean = false) : KbTheme(dp) {
+    override val bg = Color.parseColor(if (light) "#E9ECF1" else "#23262E")
+    override val topBar = Color.parseColor(if (light) "#DFE3E9" else "#1C1F25")
+    private val keyColor = Color.parseColor(if (light) "#FFFFFF" else "#30343E")
+    private val funcColor = Color.parseColor(if (light) "#D3D8E0" else "#292C34")
+    private val shadowColor = Color.parseColor("#B9C0CA")
+    override val tabSelected = if (light) Color.parseColor("#FFFFFF") else keyColor
+    override val text = Color.parseColor(if (light) "#262A33" else "#ECE8EF")
+    override val textDim = Color.parseColor(if (light) "#6E7380" else "#9C98A6")
     override val previewBg = keyColor
-    override val previewText = Color.WHITE
-    private val accent = Color.parseColor("#F3A6BC")
+    override val previewText = if (light) Color.parseColor("#262A33") else Color.WHITE
+    // 淺色底上，粉紅要深一點才看得清楚
+    private val accent = Color.parseColor(if (light) "#E8628E" else "#F3A6BC")
     override val popupSelBg = accent
     override val popupSelText = CustomTheme.contrastOn(accent)
     override val backspaceCutout get() = funcColor
@@ -509,10 +515,14 @@ class ClassicTheme(dp: Float) : KbTheme(dp) {
         c.drawRoundRect(box, box.height() / 2, box.height() / 2, fill)
     }
 
-    /** 按鍵的底：圓角方塊 */
+    /** 按鍵的底：圓角方塊（淺色的下面多一條影子） */
     private fun cap(c: Canvas, r: RectF, color: Int, pressed: Boolean) {
         val box = RectF(r.left + 3 * dp, r.top + 4.5f * dp, r.right - 3 * dp, r.bottom - 4.5f * dp)
         fill.shader = null
+        if (light && !pressed) {
+            fill.color = shadowColor
+            c.drawRoundRect(RectF(box.left, box.top + 1.2f * dp, box.right, box.bottom + 1.2f * dp), 8 * dp, 8 * dp, fill)
+        }
         fill.color = if (pressed) pressedOf(color) else color
         c.drawRoundRect(box, 8 * dp, 8 * dp, fill)
     }
@@ -1003,7 +1013,7 @@ class MacaronTheme(dp: Float, private val pal: MacaronPalette) : KbTheme(dp) {
     }
 }
 
-/** 魔法學院主題的一組顏色 */
+/** 古書主題的一組顏色（程式裡的代號還是 magic_…，舊的主題檔才讀得懂） */
 class MagicPalette(
     val id: String,
     val title: String,
@@ -1014,15 +1024,15 @@ class MagicPalette(
 )
 
 /**
- * 魔法學院風：深色學院底色＋星光、舊羊皮紙按鍵（墨水字）、
- * 學院色功能鍵＋金屬色字、蠟封印章 Enter、空白鍵上的月亮和星星。
+ * 古書風：深色書皮底色＋星光、舊羊皮紙按鍵（墨水字）、
+ * 書皮色功能鍵＋燙金（銀、銅）色字、蠟封印章 Enter、空白鍵上的月亮和星星。
  */
 class MagicTheme(dp: Float, private val pal: MagicPalette) : KbTheme(dp) {
     private fun c(s: String) = Color.parseColor(s)
     private val houseC = c(pal.house)
     private val houseDarkC = c(pal.houseDark)
     private val metalC = c(pal.metal)
-    // 羊皮紙的顏色（照使用者給的「霍格華茲日誌」狀態欄取色）
+    // 羊皮紙的顏色（照使用者給的截圖取色）
     private val ink = c("#3B2A1A")
     private val inkSoft = c("#8A6A2F") // 金褐色：小字（數字、英文）
     private val paperLight = c("#F3E8D2")
@@ -1188,13 +1198,13 @@ class MagicTheme(dp: Float, private val pal: MagicPalette) : KbTheme(dp) {
 
     companion object {
         val PALETTES = listOf(
-            MagicPalette("magic_red", "魔法學院・紅金 🦁", house = "#7F1D1D", houseDark = "#4A0E0E", metal = "#E2B33C",
+            MagicPalette("magic_red", "古書・朱紅 📕", house = "#7F1D1D", houseDark = "#4A0E0E", metal = "#E2B33C",
                 wax = "#B3262A", waxIcon = "#F2C75C"),
-            MagicPalette("magic_green", "魔法學院・綠銀 🐍", house = "#1E4D33", houseDark = "#0F2A1C", metal = "#C9CED3",
+            MagicPalette("magic_green", "古書・墨綠 📗", house = "#1E4D33", houseDark = "#0F2A1C", metal = "#C9CED3",
                 wax = "#2F7D52", waxIcon = "#E4E8EC"),
-            MagicPalette("magic_blue", "魔法學院・藍銅 🦅", house = "#1B2A57", houseDark = "#0D1630", metal = "#C08A4E",
+            MagicPalette("magic_blue", "古書・靛藍 📘", house = "#1B2A57", houseDark = "#0D1630", metal = "#C08A4E",
                 wax = "#3A5BA8", waxIcon = "#E8B57A"),
-            MagicPalette("magic_yellow", "魔法學院・黃黑 🦡", house = "#3A322B", houseDark = "#1F1A16", metal = "#F0C23B",
+            MagicPalette("magic_yellow", "古書・琥珀 📙", house = "#3A322B", houseDark = "#1F1A16", metal = "#F0C23B",
                 wax = "#E2A92B", waxIcon = "#3A2A10"),
         )
     }
@@ -1268,6 +1278,7 @@ class CustomTheme(
 object Themes {
     fun byName(name: String, dp: Float, prefs: Prefs? = null): KbTheme = when (name) {
         "catpaw" -> CatPawTheme(dp)
+        "classic_light" -> ClassicTheme(dp, light = true)
         "stitch" -> StitchTheme(dp)
         in MacaronTheme.PALETTES.map { it.id } -> MacaronTheme(dp, MacaronTheme.PALETTES.first { it.id == name })
         in MagicTheme.PALETTES.map { it.id } -> MagicTheme(dp, MagicTheme.PALETTES.first { it.id == name })

@@ -124,7 +124,7 @@ class KeyStylesTest {
         render(a.window.decorView, "studio-enter")
         kv.editPicker!!.invoke(b)
         render(a.window.decorView, "studio-zhuyin")
-        // 魔法學院主題：選色器的起點要是羊皮紙的顏色
+        // 古書主題：選色器的起點要是羊皮紙的顏色
         Prefs(ctx, ThemeStore.WORK).theme = "magic_yellow"
         kv.reloadPrefs()
         kv.editPicker!!.invoke(b)
