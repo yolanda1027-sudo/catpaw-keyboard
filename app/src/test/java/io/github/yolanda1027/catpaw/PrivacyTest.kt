@@ -47,6 +47,10 @@ class PrivacyTest {
         assertTrue("密碼欄", s.noLearning)
         start(InputType.TYPE_CLASS_TEXT)
         assertFalse(s.noLearning)
+        start(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+        assertTrue("純數字的密碼欄（PIN 碼）", s.noLearning)
+        start(InputType.TYPE_CLASS_NUMBER)
+        assertFalse("一般數字欄", s.noLearning)
     }
 
     @Test fun clipCopiedInIncognitoIsNotRecordedLater() {

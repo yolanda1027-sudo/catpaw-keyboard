@@ -60,7 +60,7 @@ object MyStickers {
     fun add(ctx: Context, bytes: ByteArray): String? {
         val bmp = Decals.decodeCapped(bytes) ?: return null
         val ts = System.currentTimeMillis()
-        if (Decals.isGif(bytes) && bytes.size <= Decals.MAX_GIF_BYTES) {
+        if (Decals.isGif(bytes) && bytes.size <= Decals.MAX_GIF_BYTES && Decals.fitsIn(bytes, Decals.FILL_MAX_PX)) {
             val name = unique(ctx, "sticker_$ts", "gif")
             File(dir(ctx), name).writeBytes(bytes)
             return name

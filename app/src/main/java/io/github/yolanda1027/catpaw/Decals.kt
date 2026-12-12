@@ -241,7 +241,8 @@ object Decals {
      */
     fun storeBytes(ctx: Context, bytes: ByteArray, keepGif: Boolean = false, maxPx: Int = MAX_PX): String? {
         val bmp = decodeCapped(bytes, maxPx) ?: return null // 順便確認真的是圖片
-        if (keepGif && isGif(bytes) && bytes.size <= MAX_GIF_BYTES) {
+        // 會動的 GIF 照原檔存；但尺寸太大的（檔案小、畫面超大，會把記憶體吃光）只留縮小的第一格
+        if (keepGif && isGif(bytes) && bytes.size <= MAX_GIF_BYTES && fitsIn(bytes, maxPx)) {
             val name = newName(ctx, "gif")
             File(dir(ctx), name).writeBytes(bytes)
             return name
@@ -275,6 +276,21 @@ object Decals {
         val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return bytes
         return encode(bmp, compact = true).takeIf { it.size < bytes.size } ?: bytes
     }
+
+    /** 圖片原本的寬高都在 maxPx 以內 */
+    fun fitsIn(bytes: ByteArray, maxPx: Int): Boolean = bytesSize(bytes)?.let { maxOf(it.first, it.second) <= maxPx } == true
+
+    /**
+     * 讀會動的圖（GIF）。萬一檔案的尺寸大得離譜（以前存進來的、或別人做的主題檔），
+     * 先縮到 [FILL_MAX_PX] 以內再讀，鍵盤才不會因為記憶體不夠當掉。
+     */
+    fun decodeAnimated(f: File): android.graphics.drawable.Drawable =
+        android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(f)) { d, info, _ ->
+            val w = info.size.width
+            val h = info.size.height
+            val s = minOf(1f, FILL_MAX_PX.toFloat() / maxOf(1, maxOf(w, h)))
+            if (s < 1f) d.setTargetSize(maxOf(1, (w * s).toInt()), maxOf(1, (h * s).toInt()))
+        }
 
     /** 圖片原本的寬高（不解碼整張） */
     private fun bytesSize(bytes: ByteArray): Pair<Int, Int>? {

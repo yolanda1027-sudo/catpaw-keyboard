@@ -916,7 +916,7 @@ class CatKeyboardView(
         // GIF：放大的也會動
         if (name.endsWith(".gif")) try {
             MyStickers.file(context, name)?.let { f ->
-                val d = android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(f))
+                val d = Decals.decodeAnimated(f)
                 if (d is android.graphics.drawable.AnimatedImageDrawable) {
                     d.repeatCount = android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
                     d.callback = animCallback
@@ -1127,7 +1127,7 @@ class CatKeyboardView(
         if (!name.endsWith(".gif")) return@getOrPut null
         try {
             val f = java.io.File(Decals.dir(context), name).takeIf { Decals.safeName(name) && it.exists() } ?: return@getOrPut null
-            val d = android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(f))
+            val d = Decals.decodeAnimated(f)
             if (d is android.graphics.drawable.AnimatedImageDrawable) {
                 d.repeatCount = android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
                 d.callback = animCallback

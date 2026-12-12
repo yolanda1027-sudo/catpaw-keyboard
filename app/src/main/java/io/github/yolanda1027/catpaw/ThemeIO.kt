@@ -196,7 +196,8 @@ object ThemeIO {
                 try {
                     val bytes = Base64.decode(b64, Base64.DEFAULT)
                     // 重新解碼再存一次：確定真的是圖片，也順便限制大小
-                    val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    // 先看尺寸、縮小再解碼（尺寸超大的圖不會把記憶體吃光）
+                    val bmp = Decals.decodeCapped(bytes, 384)
                     if (bmp == null) { warnings.add("${slot.title}的貼圖壞掉了，略過"); continue }
                     val s = minOf(1f, 384f / maxOf(bmp.width, bmp.height))
                     val fixed = if (s < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * s).toInt(), (bmp.height * s).toInt(), true) else bmp
