@@ -37,7 +37,7 @@ object ThemeStore {
     data class Info(val id: String, val name: String, val builtIn: Boolean, val modified: Boolean)
 
     val BUILT_IN: List<Pair<String, String>>
-        get() = listOf("classic" to "經典深色", "stitch" to "粉紅縫線", "catpaw" to "貓爪肉球") +
+        get() = listOf("classic" to "經典深色", "stitch" to "粉紅縫線") +
             MacaronTheme.PALETTES.map { it.id to it.title } + MagicTheme.PALETTES.map { it.id to it.title } +
             listOf("custom" to "自訂配色")
 
@@ -385,6 +385,29 @@ object ThemeStore {
             splitEnglishEverywhere(ctx, live)
             live.sp.edit().putInt("theme_store", 2).commit()
         }
+        if (live.sp.getInt("theme_store", 0) < 3) {
+            // 「貓爪肉球」不再是內建主題（v0.67）
+            retireBuiltIn(ctx, live, "catpaw", "貓爪肉球")
+            live.sp.edit().putInt("theme_store", 3).commit()
+        }
+    }
+
+    /**
+     * 拿掉一個內建主題：正在用、或改過的，變成「我的主題」留著（名字、樣子都一樣，不會突然不見）；
+     * 沒用過也沒改過的就直接從清單消失。畫面的畫法還留著，以前用它做的主題檔照樣匯入得進來。
+     */
+    internal fun retireBuiltIn(ctx: Context, live: Prefs, id: String, title: String) {
+        val active = activeId(live) == id
+        val old = stored(ctx, id)
+        if (active || old != null) {
+            val snap = if (active) snapshot(live) else old?.optJSONObject("snap") ?: JSONObject().put("theme", id)
+            val name = builtInNames(live).optString(id).takeIf { it.isNotBlank() } ?: title
+            val newId = create(ctx, live, name, snap)
+            if (active) live.sp.edit().putString("active_theme", newId).commit()
+        }
+        file(ctx, id)?.delete()
+        val names = builtInNames(live).apply { remove(id) }
+        live.sp.edit().putString(NAMES, names.toString()).putStringSet(HIDDEN, hiddenBuiltIns(live) - id).commit()
     }
 
     // ---------- 注音、英文拆成兩頁 ----------

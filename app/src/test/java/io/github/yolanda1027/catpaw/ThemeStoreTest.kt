@@ -356,7 +356,7 @@ class ThemeStoreTest {
         KeyStyles.save(p, KeyStyles.EMPTY.with("space", KeyStyle(bg = Color.RED)))
         val id = ThemeStore.create(ctx, p, "舊主題", ThemeStore.snapshot(p)) // 存起來的（也有原本的樣子）
         ThemeStore.migrate(ctx, p)
-        assertEquals(2, p.sp.getInt("theme_store", 0))
+        assertEquals(3, p.sp.getInt("theme_store", 0)) // 升級會一路做到最新（3：拿掉貓爪肉球）
         assertEquals(Color.RED, KeyStyles.load(p).map["en/space"]!!.bg)
         for (snap in listOf(ThemeStore.load(ctx, p, id), ThemeStore.origin(ctx, id)!!)) {
             val ks = ThemeStore.withTemp(ctx, snap) { KeyStyles.load(it) }

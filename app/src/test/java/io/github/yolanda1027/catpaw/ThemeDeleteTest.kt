@@ -79,15 +79,15 @@ class ThemeDeleteTest {
         assertEquals("我的縫線", ThemeStore.nameOf(ctx, "stitch"))
         assertTrue(ThemeStore.list(ctx, p).any { it.id == "stitch" && it.name == "我的縫線" })
         // 跟別的主題同名：自動加 (2)
-        ThemeStore.rename(ctx, p, "catpaw", "我的縫線")
-        assertEquals("我的縫線 (2)", ThemeStore.nameOf(ctx, "catpaw"))
+        ThemeStore.rename(ctx, p, "macaron_mint", "我的縫線")
+        assertEquals("我的縫線 (2)", ThemeStore.nameOf(ctx, "macaron_mint"))
         // 改回原本的名字
         ThemeStore.rename(ctx, p, "stitch", "粉紅縫線")
         assertEquals("粉紅縫線", ThemeStore.nameOf(ctx, "stitch"))
         // 刪掉再加回來：名字也回到原本的
-        ThemeStore.delete(ctx, p, "catpaw")
-        ThemeStore.restoreBuiltIn(ctx, p, "catpaw")
-        assertEquals("貓爪肉球", ThemeStore.nameOf(ctx, "catpaw"))
+        ThemeStore.delete(ctx, p, "macaron_mint")
+        ThemeStore.restoreBuiltIn(ctx, p, "macaron_mint")
+        assertEquals(ThemeStore.builtInTitle("macaron_mint"), ThemeStore.nameOf(ctx, "macaron_mint"))
     }
 
 
